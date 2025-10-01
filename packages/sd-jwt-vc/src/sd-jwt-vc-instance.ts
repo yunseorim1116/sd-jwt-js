@@ -1,6 +1,6 @@
-import { Jwt, SDJwtInstance } from '@sd-jwt/core';
+import { Jwt, SDJwt, SDJwtInstance, type VerifierOptions } from '@sd-jwt/core';
 import type { DisclosureFrame, Hasher, Verifier } from '@sd-jwt/types';
-import { SDJWTException } from '@sd-jwt/utils';
+import { base64urlDecode, SDJWTException } from '@sd-jwt/utils';
 import type { SdJwtVcPayload } from './sd-jwt-vc-payload';
 import type {
   SDJWTVCConfig,
@@ -106,15 +106,12 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
 
   /**
    * Verifies the SD-JWT-VC. It will validate the signature, the keybindings when required, the status, and the VCT.
+   * @param currentDate current time in seconds
    */
-  async verify(
-    encodedSDJwt: string,
-    requiredClaimKeys?: string[],
-    requireKeyBindings?: boolean,
-  ) {
+  async verify(encodedSDJwt: string, options?: VerifierOptions) {
     // Call the parent class's verify method
     const result: VerificationResult = await super
-      .verify(encodedSDJwt, requiredClaimKeys, requireKeyBindings)
+      .verify(encodedSDJwt, options)
       .then((res) => {
         return {
           payload: res.payload as SdJwtVcPayload,
@@ -123,11 +120,36 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
         };
       });
 
-    await this.verifyStatus(result);
+    await this.verifyStatus(result, options);
     if (this.userConfig.loadTypeMetadataFormat) {
       await this.verifyVct(result);
     }
     return result;
+  }
+
+  /**
+   * Gets VCT Metadata of the raw SD-JWT-VC. Returns the type metadata format. If the SD-JWT-VC is invalid or does not contain a vct claim, an error is thrown.
+   * @param encodedSDJwt
+   * @returns
+   */
+  async getVct(encodedSDJwt: string): Promise<TypeMetadataFormat> {
+    // Call the parent class's verify method
+    const { payload, header } = await SDJwt.extractJwt<
+      Record<string, unknown>,
+      SdJwtVcPayload
+    >(encodedSDJwt);
+
+    if (!payload) {
+      throw new SDJWTException('JWT payload is missing');
+    }
+
+    const result: VerificationResult = {
+      payload,
+      header,
+      kb: undefined,
+    };
+
+    return this.fetchVct(result);
   }
 
   /**
@@ -167,17 +189,10 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
    * @returns
    */
   private async fetch<T>(url: string, integrity?: string): Promise<T> {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(
-      () => controller.abort(),
-      this.userConfig.timeout ?? 10000,
-    );
-
     try {
       const response = await fetch(url, {
-        signal: controller.signal,
+        signal: AbortSignal.timeout(this.userConfig.timeout ?? 10000),
       });
-
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(
@@ -187,12 +202,10 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
       await this.validateIntegrity(response.clone(), url, integrity);
       return response.json() as Promise<T>;
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
+      if ((error as Error).name === 'TimeoutError') {
         throw new Error(`Request to ${url} timed out`);
       }
       throw error;
-    } finally {
-      clearTimeout(timeoutId);
     }
   }
 
@@ -222,13 +235,7 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
   private async verifyVct(
     result: VerificationResult,
   ): Promise<TypeMetadataFormat | undefined> {
-    const fetcher: VcTFetcher =
-      this.userConfig.vctFetcher ??
-      ((uri, integrity) => this.fetch(uri, integrity));
-    const typeMetadataFormat = await fetcher(
-      result.payload.vct,
-      result.payload['vct#Integrity'],
-    );
+    const typeMetadataFormat = await this.fetchVct(result);
 
     if (typeMetadataFormat.extends) {
       // implement based on https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-08.html#name-extending-type-metadata
@@ -270,10 +277,70 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
   }
 
   /**
+   * Fetches VCT Metadata of the SD-JWT-VC. Returns the type metadata format. If the SD-JWT-VC does not contain a vct claim, an error is thrown.
+   * @param result
+   * @returns
+   */
+  private async fetchVct(
+    result: VerificationResult,
+  ): Promise<TypeMetadataFormat> {
+    if (!result.payload.vct) {
+      throw new SDJWTException('vct claim is required');
+    }
+
+    if (result.header?.vctm) {
+      return this.fetchVctFromHeader(result.payload.vct, result);
+    }
+
+    const fetcher: VcTFetcher =
+      this.userConfig.vctFetcher ??
+      ((uri, integrity) => this.fetch(uri, integrity));
+    return fetcher(result.payload.vct, result.payload['vct#Integrity']);
+  }
+
+  /**
+   * Fetches VCT Metadata from the header of the SD-JWT-VC. Returns the type metadata format. If the SD-JWT-VC does not contain a vct claim, an error is thrown.
+   * @param result
+   * @param
+   */
+  private async fetchVctFromHeader(
+    vct: string,
+    result: VerificationResult,
+  ): Promise<TypeMetadataFormat> {
+    const vctmHeader = result.header?.vctm;
+
+    if (!vctmHeader || !Array.isArray(vctmHeader)) {
+      throw new Error('vctm claim in SD JWT header is invalid');
+    }
+
+    const typeMetadataFormat = (vctmHeader as unknown[])
+      .map((vctm) => {
+        if (!(typeof vctm === 'string')) {
+          throw new Error('vctm claim in SD JWT header is invalid');
+        }
+
+        return JSON.parse(base64urlDecode(vctm));
+      })
+      .find((typeMetadataFormat) => {
+        return typeMetadataFormat.vct === vct;
+      });
+
+    if (!typeMetadataFormat) {
+      throw new Error('could not find VCT Metadata in JWT header');
+    }
+
+    return typeMetadataFormat;
+  }
+
+  /**
    * Verifies the status of the SD-JWT-VC.
    * @param result
+   * @param options
    */
-  private async verifyStatus(result: VerificationResult): Promise<void> {
+  private async verifyStatus(
+    result: VerificationResult,
+    options?: VerifierOptions,
+  ): Promise<void> {
     if (result.payload.status) {
       //checks if a status field is present in the payload based on https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-02.html
       if (result.payload.status.status_list) {
@@ -291,13 +358,16 @@ export class SDJwtVcInstance extends SDJwtInstance<SdJwtVcPayload> {
           StatusListJWTPayload
         >(statusListJWT);
         // check if the status list has a valid signature. The presence of the verifier is checked in the parent class.
-        await slJWT.verify(this.userConfig.verifier as Verifier);
+        await slJWT.verify(
+          this.userConfig.statusVerifier ??
+            (this.userConfig.verifier as Verifier),
+          options,
+        );
 
+        const currentDate =
+          options?.currentDate ?? Math.floor(Date.now() / 1000);
         //check if the status list is expired
-        if (
-          slJWT.payload?.exp &&
-          (slJWT.payload.exp as number) < Date.now() / 1000
-        ) {
+        if (slJWT.payload?.exp && (slJWT.payload.exp as number) < currentDate) {
           throw new SDJWTException('Status list is expired');
         }
 

@@ -3,6 +3,112 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.15.1](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.15.0...v0.15.1) (2025-08-28)
+
+
+### Bug Fixes
+
+* make iss claim optional in SD-JWT VC payload ([#310](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/310)) ([f6275e3](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/f6275e35e66777709321328ba50fec53e5f48c7b))
+
+
+
+
+
+# [0.15.0](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.14.1...v0.15.0) (2025-08-20)
+
+
+### Features
+
+* Allows to pass a custom function for the status list JWT validation ([#306](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/306)) ([25e546e](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/25e546e1536178f8ee41b0e1b3836656fd6f48ab))
+
+
+
+
+
+## [0.14.1](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.14.0...v0.14.1) (2025-08-02)
+
+
+### Bug Fixes
+
+* claim type ([#300](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/300)) ([3bab5ea](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/3bab5eae69b6ef872209ca00b5593f96b541bc03))
+* pass required options parameter ([#303](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/303)) ([f3aed2d](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/f3aed2d54fa4c365c41014c9ba65bf7dd5b7c413))
+
+
+
+
+
+# [0.14.0](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.13.0...v0.14.0) (2025-06-30)
+
+
+### Features
+
+* Add Verifier options ([#297](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/297)) ([2a6a367](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/2a6a3674f94742f48feaf660056226b1a54145e7))
+
+
+
+
+
+# [0.13.0](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.12.0...v0.13.0) (2025-06-25)
+
+
+### Features
+
+* add sha384, sha512 support ([#282](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/282)) ([0a2f20b](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/0a2f20b6383d2356540e7a9cc37748c7b9caced2))
+* fetch VCT Metadata from SD JWT header ([#288](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/288)) ([#294](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/294)) ([f89ba44](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/f89ba445aeb57ce342ec76b58a0eb6d0c090a4e9))
+
+
+
+
+
+# [0.12.0](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.11.0...v0.12.0) (2025-06-21)
+
+
+### Bug Fixes
+
+* expose types ([#290](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/290)) ([1b656ac](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/1b656ac21796b715096feae439de6b48442244a9))
+
+
+### Features
+
+* add missing types ([#286](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/286)) ([506b876](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/506b8769ac8e0082ad30544338eace2d0df34294))
+
+
+
+
+
+# [0.11.0](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.10.0...v0.11.0) (2025-06-17)
+
+
+### Features
+
+* SD JWT Instances VCT Metadata get separated from verify ([#285](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/285)) ([bc91fd7](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/bc91fd71f7d721298ad5c08d4379bc870903f65f))
+
+
+
+
+
+# [0.10.0](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.9.2...v0.10.0) (2025-03-24)
+
+
+### Features
+
+* fix encoding bug for flattenJSON and generalJSON ([#277](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/277)) ([cc455a6](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/cc455a6f3d431fa59cca1d21dad49daac135d3bc))
+
+
+
+
+
+## [0.9.2](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.9.1...v0.9.2) (2025-01-29)
+
+
+### Bug Fixes
+
+* Frame fails when a type with an optional or nullable field is used ([#272](https://github.com/openwallet-foundation-labs/sd-jwt-js/issues/272)) ([ed907e3](https://github.com/openwallet-foundation-labs/sd-jwt-js/commit/ed907e33c79f140268a03098af1e8c5cc1003ce9))
+
+
+
+
+
 ## [0.9.1](https://github.com/openwallet-foundation-labs/sd-jwt-js/compare/v0.9.0...v0.9.1) (2024-12-13)
 
 

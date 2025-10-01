@@ -41,7 +41,7 @@ import { DisclosureFrame } from '@sd-jwt/sd-jwt-vc';
 const iss = 'University';
 
 // issuance time
-const iat = new Date().getTime() / 1000;
+const iat = Math.floor(Date.now() / 1000); // current time in seconds
 
 //unique identifier of the schema
 const vct = 'University-Degree';
@@ -71,7 +71,7 @@ const valid = await sdjwt.validate(credential);
 
 // Holder defines the presentation frame to specify which claims should be presented
 // The list of presented claims must be a subset of the disclosed claims
-const presentationFrame = ['firstname', 'ssn'];
+const presentationFrame = { firstname: true, ssn: true };
 
 // Holder creates a presentation using the issued credential and the presentation frame
 // returns an encoded SD JWT.
@@ -86,6 +86,8 @@ Check out more details in our [documentation](https://github.com/openwallet-foun
 ### Revocation
 
 To add revocation capabilities, you can use the `@sd-jwt/jwt-status-list` library to create a JWT Status List and include it in the SD-JWT-VC.
+
+You can pass a dedicated `statusVerifier` function in the configuration to verify the signature of the payload of the JWT of the statuslist. If no function is provided, it will fallback to the verifier that is also used for the sd-jwt-vc.
 
 ### Type Metadata
 

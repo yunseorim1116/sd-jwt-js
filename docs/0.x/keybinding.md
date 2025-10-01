@@ -1,5 +1,20 @@
 You can make Key Binding JWT and verify it.
 
+## Prerequisites
+
+Prepare signer and verifier for key binding.
+
+```ts
+// Create SDJwt instance for use
+const sdjwt = new SDJwtInstance({
+  hasher: digest,
+  saltGenerator: generateSalt,
+  kbSigner: signer,        // signer for key binding
+  kbSignAlg: ES256.alg,    // algorithm for key binding
+  kbVerifier: verifier,    // verifier for key binding
+});
+```
+
 ## Issue
 
 Assume that you have SD-JWT from issuer like this.
@@ -40,6 +55,9 @@ const presentedSdJwt = await sdjwt.present(
 ## Verify
 
 ```ts
-const verified = await sdjwt.verify(presentedSdJwt, ['id', 'ssn'], true);
+const verified = await sdjwt.verify(presentedSdJwt, {
+  requiredClaimKeys: ['id', 'ssn'],
+  keyBindingNonce: '1234'
+});
 console.log(verified.kb); // key binding header and payload is in kb object
 ```

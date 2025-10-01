@@ -1,4 +1,8 @@
-import { GeneralJSON, SDJwtInstance } from '@sd-jwt/core';
+import {
+  GeneralJSON,
+  SDJwtGeneralJSONInstance,
+  SDJwtInstance,
+} from '@sd-jwt/core';
 import type { DisclosureFrame } from '@sd-jwt/types';
 import { createSignerVerifier, digest, generateSalt, ES256 } from './utils';
 
@@ -15,6 +19,10 @@ import { createSignerVerifier, digest, generateSalt, ES256 } from './utils';
     kbSigner: signer,
     kbSignAlg: ES256.alg,
     kbVerifier: verifier,
+  });
+  const generalJSONSdJwt = new SDJwtGeneralJSONInstance({
+    hasher: digest,
+    verifier,
   });
   const claims = {
     firstname: 'John',
@@ -66,6 +74,12 @@ import { createSignerVerifier, digest, generateSalt, ES256 } from './utils';
     JSON.stringify(generalPresentationJSON.toJson(), null, 2),
   );
 
-  const verified = await sdjwt.verify(presentedSdJwt, ['id', 'ssn'], true);
+  const verified = await sdjwt.verify(presentedSdJwt, {
+    requiredClaimKeys: ['firstname', 'id'],
+    keyBindingNonce: '1234',
+  });
   console.log(verified);
+
+  const generalVerified = await generalJSONSdJwt.verify(generalJSON);
+  console.log(generalVerified);
 })();
